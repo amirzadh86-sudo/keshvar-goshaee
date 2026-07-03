@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کشور گشایی - آنلاین</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
+</head>
+<body>
+    <!-- صفحه اصلی -->
+    <div id="landing-page" class="page active">
+        <div class="landing-container">
+            <div class="logo">
+                <span class="logo-icon">🏰</span>
+                <h1>کشور گشایی</h1>
+                <p class="subtitle">استراتژی آنلاین چندنفره</p>
+            </div>
+            
+            <div class="menu-buttons">
+                <button class="btn btn-primary btn-large" onclick="showCreateGame()">
+                    <span class="btn-icon">🎮</span>
+                    ایجاد بازی جدید
+                </button>
+                <button class="btn btn-secondary btn-large" onclick="showJoinGame()">
+                    <span class="btn-icon">📥</span>
+                    ورود به بازی
+                </button>
+            </div>
+            
+            <div class="features">
+                <div class="feature">
+                    <span class="feature-icon">⚔️</span>
+                    <span>نبرد سنگ-کاغذ-قیچی</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🏰</span>
+                    <span>ساخت قلعه و اسکله</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🤝</span>
+                    <span>اتحاد با متحدان</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">💬</span>
+                    <span>چت داخل بازی</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فرم ایجاد/ورود به بازی -->
+    <div id="setup-page" class="page">
+        <div class="setup-container">
+            <button class="btn-back" onclick="showLanding()">← بازگشت</button>
+            
+            <h2 id="setup-title">ایجاد بازی جدید</h2>
+            
+            <div class="setup-form">
+                <div class="form-group">
+                    <label for="player-name">نام شما</label>
+                    <input type="text" id="player-name" placeholder="نام بازیکن..." maxlength="20">
+                </div>
+                
+                <div class="form-group">
+                    <label for="country-name">نام کشور</label>
+                    <input type="text" id="country-name" placeholder="نام کشور..." maxlength="20">
+                </div>
+                
+                <div class="form-group">
+                    <label>رنگ کشور</label>
+                    <div class="color-picker">
+                        <button class="color-option" data-color="#E74C3C" style="background: #E74C3C"></button>
+                        <button class="color-option" data-color="#3498DB" style="background: #3498DB"></button>
+                        <button class="color-option" data-color="#27AE60" style="background: #27AE60"></button>
+                        <button class="color-option" data-color="#9B59B6" style="background: #9B59B6"></button>
+                        <button class="color-option" data-color="#F39C12" style="background: #F39C12"></button>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="game-code-group" style="display: none;">
+                    <label for="game-code">کد بازی</label>
+                    <input type="text" id="game-code" placeholder="کد 8 رقمی..." maxlength="8" style="text-transform: uppercase;">
+                </div>
+                
+                <button class="btn btn-primary btn-large" id="setup-submit" onclick="submitSetup()">
+                    شروع بازی
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- لابی انتظار -->
+    <div id="lobby-page" class="page">
+        <div class="lobby-container">
+            <div class="lobby-header">
+                <h2>لابی بازی</h2>
+                <div class="game-code-display">
+                    کد بازی: <span id="lobby-game-code">--------</span>
+                    <button class="btn-copy" onclick="copyGameCode()">📋</button>
+                </div>
+            </div>
+            
+            <div class="players-list" id="lobby-players">
+                <!-- بازیکنان اینجا اضافه می‌شوند -->
+            </div>
+            
+            <div class="lobby-actions">
+                <button class="btn btn-primary btn-large" id="start-game-btn" onclick="startGame()" disabled>
+                    <span class="btn-icon">▶️</span>
+                    شروع بازی
+                </button>
+                <p class="waiting-text" id="lobby-waiting">در انتظار بازیکنان...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحه بازی -->
+    <div id="game-page" class="page">
+        <div class="game-container">
+            <!-- نوار بالا -->
+            <div class="game-header">
+                <div class="turn-indicator" id="turn-indicator">
+                    <span class="turn-icon">👑</span>
+                    <span id="current-turn-text">نوبت: ...</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon-only" onclick="toggleChat()" title="چت">💬</button>
+                    <button class="btn-icon-only" onclick="toggleInfo()" title="راهنما">❓</button>
+                </div>
+            </div>
+            
+            <!-- نقشه بازی -->
+            <div class="map-container" id="map-container">
+                <svg id="game-map" viewBox="0 0 800 600">
+                    <!-- خطوط همسایگی -->
+                    <g id="connections"></g>
+                    <!-- شهرها -->
+                    <g id="cities"></g>
+                </svg>
+            </div>
+            
+            <!-- پنل اطلاعات -->
+            <div class="info-panel" id="info-panel">
+                <div class="panel-header">
+                    <h3 id="selected-city-name">شهر انتخاب نشده</h3>
+                    <button class="btn-close" onclick="closeInfoPanel()">×</button>
+                </div>
+                <div class="panel-content" id="city-info">
+                    <p class="hint">یک شهر را روی نقشه انتخاب کنید</p>
+                </div>
+            </div>
+            
+            <!-- پنل اکشن‌ها -->
+            <div class="action-panel" id="action-panel">
+                <div class="action-buttons" id="action-buttons">
+                    <!-- دکمه‌های اکشن اینجا اضافه می‌شوند -->
+                </div>
+            </div>
+            
+            <!-- لیست بازیکنان -->
+            <div class="players-sidebar" id="players-sidebar">
+                <h4>بازیکنان</h4>
+                <div id="players-list-game">
+                    <!-- بازیکنان اینجا اضافه می‌شوند -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال سنگ-کاغذ-قیچی -->
+    <div id="rps-modal" class="modal">
+        <div class="modal-content rps-content">
+            <h3 id="rps-title">انتخاب کنید</h3>
+            <p id="rps-subtitle">سنگ، کاغذ یا قیچی؟</p>
+            
+            <div class="rps-timer" id="rps-timer">10</div>
+            
+            <div class="rps-choices">
+                <button class="rps-choice" data-choice="rock" onclick="selectRPS('rock')">
+                    <span class="rps-icon">🪨</span>
+                    <span class="rps-label">سنگ</span>
+                </button>
+                <button class="rps-choice" data-choice="paper" onclick="selectRPS('paper')">
+                    <span class="rps-icon">📄</span>
+                    <span class="rps-label">کاغذ</span>
+                </button>
+                <button class="rps-choice" data-choice="scissors" onclick="selectRPS('scissors')">
+                    <span class="rps-icon">✂️</span>
+                    <span class="rps-label">قیچی</span>
+                </button>
+            </div>
+            
+            <div class="rps-result" id="rps-result" style="display: none;">
+                <div class="result-comparison">
+                    <div class="result-side attacker">
+                        <span id="attacker-name">...</span>
+                        <span class="result-choice" id="attacker-choice">?</span>
+                    </div>
+                    <span class="vs">VS</span>
+                    <div class="result-side defender">
+                        <span id="defender-name">...</span>
+                        <span class="result-choice" id="defender-choice">?</span>
+                    </div>
+                </div>
+                <p class="result-text" id="result-text"></p>
+                <button class="btn btn-primary" onclick="closeRPSModal()">باشه</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال چت -->
+    <div id="chat-modal" class="modal">
+        <div class="modal-content chat-content">
+            <div class="chat-header">
+                <h3>چت بازی</h3>
+                <button class="btn-close" onclick="closeChatModal()">×</button>
+            </div>
+            
+            <div class="chat-tabs">
+                <button class="chat-tab active" data-tab="public" onclick="switchChatTab('public')">عمومی</button>
+                <button class="chat-tab" data-tab="private" onclick="switchChatTab('private')">خصوصی</button>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <!-- پیام‌ها اینجا -->
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="پیام..." maxlength="200">
+                <button class="btn btn-primary" onclick="sendChatMessage()">ارسال</button>
+            </div>
+            
+            <div class="private-recipient" id="private-recipient" style="display: none;">
+                <label>ارسال به:</label>
+                <select id="recipient-select">
+                    <option value="">انتخاب بازیکن...</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال ساخت -->
+    <div id="build-modal" class="modal">
+        <div class="modal-content build-content">
+            <h3>ساخت ساختمان</h3>
+            <p id="build-city-name">در شهر: ...</p>
+            
+            <div class="build-options">
+                <button class="build-option" data-type="castle" onclick="selectBuild('castle')">
+                    <span class="build-icon">🏰</span>
+                    <span class="build-name">قلعه</span>
+                    <span class="build-time">۲ نوبت</span>
+                    <p class="build-desc">نیاز به ۲ برد برای تصرف</p>
+                </button>
+                <button class="build-option" data-type="port" onclick="selectBuild('port')">
+                    <span class="build-icon">⚓</span>
+                    <span class="build-name">اسکله</span>
+                    <span class="build-time">۱ نوبت</span>
+                    <p class="build-desc">امکان حمله دریایی</p>
+                </button>
+                <button class="build-option" data-type="watchtower" onclick="selectBuild('watchtower')">
+                    <span class="build-icon">🗼</span>
+                    <span class="build-name">برج</span>
+                    <span class="build-time">۲ نوبت</span>
+                    <p class="build-desc">دید کامل منطقه</p>
+                </button>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="closeBuildModal()">انصراف</button>
+        </div>
+    </div>
+
+    <!-- مودال نتیجه نبرد -->
+    <div id="combat-result-modal" class="modal">
+        <div class="modal-content result-content">
+            <div class="result-header" id="combat-result-header">
+                <span class="result-emoji" id="combat-result-emoji">⚔️</span>
+                <h3 id="combat-result-title">نتیجه نبرد</h3>
+            </div>
+            <div class="result-details" id="combat-result-details">
+                <!-- جزئیات نتیجه -->
+            </div>
+            <button class="btn btn-primary" onclick="closeCombatResultModal()">باشه</button>
+        </div>
+    </div>
+
+    <!-- مودال پایان بازی -->
+    <div id="game-over-modal" class="modal">
+        <div class="modal-content gameover-content">
+            <span class="trophy">🏆</span>
+            <h2 id="winner-name">برنده</h2>
+            <p id="winner-message">پیروز شدید!</p>
+            <button class="btn btn-primary" onclick="backToLanding()">بازگشت به صفحه اصلی</button>
+        </div>
+    </div>
+
+    <!-- اعلان‌ها -->
+    <div class="notifications-container" id="notifications-container">
+        <!-- اعلان‌ها اینجا اضافه می‌شوند -->
+    </div>
+
+    <!-- راهنما -->
+    <div id="help-panel" class="help-panel">
+        <div class="help-content">
+            <button class="btn-close" onclick="toggleInfo()">×</button>
+            <h2>راهنمای بازی</h2>
+            
+            <div class="help-section">
+                <h3>⚔️ نبرد</h3>
+                <p>برای حمله، شهر خود را انتخاب کنید و سپس شهر مجاور حریف را بزنید. هر دو بازیکن سنگ، کاغذ یا قیچی انتخاب می‌کنند.</p>
+            </div>
+            
+            <div class="help-section">
+                <h3>🏰 قلعه</h3>
+                <p>اگر شهری قلعه داشته باشد، مهاجم باید ۲ بار ببرد تا شهر را تصرف کند. ساخت: ۲ نوبت</p>
+            </div>
+            
+            <div class="help-section">
+                <h3>⚓ اسکله</h3>
+                <p>با اسکله می‌توانید به شهرهایی که اسکله دارند از طریق دریا حمله کنید. ساخت: ۱ نوبت</p>
+            </div>
+            
+            <div class="help-section">
+                <h3>🗼 برج</h3>
+                <p>برج دید کامل منطقه را به شما می‌دهد. ساخت: ۲ نوبت</p>
+            </div>
+            
+            <div class="help-section">
+                <h3>🎁 هدیه شهر</h3>
+                <p>می‌توانید شهرهای خود را به متحدانتان هدیه دهید.</p>
+            </div>
+            
+            <div class="help-section">
+                <h3>🏳️ تسلیم</h3>
+                <p>با کلیک روی دکمه تسلیم، از بازی خارج می‌شوید.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
